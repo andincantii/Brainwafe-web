@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Brainwave Quiz AI — by Andi Naufal Restu M</title>
+<meta name="description" content="Game kuis AI interaktif untuk SMA. Dibuat oleh Andi Naufal Restu M Kelas X.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05050f;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;padding:16px}
+#app{width:100%;max-width:580px;background:#0a0a1a;border-radius:20px;overflow:hidden;position:relative;min-height:620px;box-shadow:0 0 60px rgba(167,139,250,.15),0 0 120px rgba(248,201,74,.05)}
+.stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle 3s infinite alternate}
+@keyframes twinkle{from{opacity:.1;transform:scale(.8)}to{opacity:.9;transform:scale(1.2)}}
+@keyframes floatUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes dotBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+.screen{display:none;padding:32px 24px;min-height:620px;position:relative;z-index:2;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex;animation:floatUp .45s ease both}
+
+/* WELCOME */
+.logo{font-family:'Orbitron',sans-serif;font-size:34px;font-weight:900;background:linear-gradient(135deg,#f8c94a,#ff6b6b,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;line-height:1.1;margin-bottom:6px}
+.tagline{color:#94a3b8;font-size:13px;text-align:center;margin-bottom:26px;letter-spacing:1.5px;text-transform:uppercase}
+.owner-badge{background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(248,201,74,.08));border:1px solid rgba(167,139,250,.3);border-radius:14px;padding:12px 20px;color:#c4b5fd;font-size:13px;text-align:center;margin-bottom:26px;max-width:340px}
+.owner-badge strong{color:#f8c94a;font-size:15px;display:block;margin-top:3px}
+.cat-label{color:#94a3b8;font-size:12px;margin-bottom:12px;text-align:center;letter-spacing:1px;text-transform:uppercase}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px;margin-bottom:24px}
+.cat-btn{background:transparent;border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 10px;cursor:pointer;color:white;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .2s}
+.cat-btn:hover{border-color:rgba(248,201,74,.5);background:rgba(248,201,74,.05);transform:translateY(-2px)}
+.cat-btn.selected{border-color:#f8c94a;background:rgba(248,201,74,.1)}
+.cat-btn .em{font-size:28px}
+.start-btn{background:linear-gradient(135deg,#f8c94a,#ff8c42);border:none;border-radius:14px;padding:15px 48px;font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:#1a0a00;cursor:pointer;transition:all .2s;letter-spacing:1px;animation:pulse 2s infinite;width:100%;max-width:300px}
+.start-btn:hover{transform:scale(1.04);animation:none}
+.footer-credit{margin-top:20px;color:#334155;font-size:11px;text-align:center}
+
+/* GAME */
+#gs{justify-content:flex-start;padding-top:22px}
+.hud{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:100%;margin-bottom:14px}
+.sbox{background:rgba(248,201,74,.1);border:1px solid rgba(248,201,74,.2);border-radius:10px;padding:8px 16px;text-align:center}
+.stbox{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);border-radius:10px;padding:8px 16px;text-align:center}
+.lbl{color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.sval{color:#f8c94a;font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700}
+.stval{color:#ff6b6b;font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700}
+.tring{position:relative;width:56px;height:56px}
+.tring svg{transform:rotate(-90deg)}
+.ttext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:white}
+.pbar{width:100%;height:4px;background:rgba(255,255,255,.06);border-radius:999px;margin-bottom:14px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,#a78bfa,#f8c94a);border-radius:999px;transition:width .4s ease}
+.qnum{color:#475569;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;text-align:center}
+.qcard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:20px 18px;width:100%;margin-bottom:14px;min-height:90px;display:flex;align-items:center;justify-content:center}
+.qtext{color:white;font-size:15px;font-weight:500;line-height:1.6;text-align:center}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.obtn{background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.09);border-radius:12px;padding:13px 10px;color:white;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;text-align:center;line-height:1.4;width:100%}
+.obtn:hover:not(:disabled){border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.07)}
+.obtn.correct{border-color:#4ade80;background:rgba(74,222,128,.13);color:#4ade80;animation:pop .4s ease}
+.obtn.wrong{border-color:#f87171;background:rgba(248,113,113,.1);color:#f87171;animation:shake .4s ease}
+.obtn:disabled{cursor:not-allowed;opacity:.85}
+.exbox{width:100%;margin-top:10px;background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.18);border-radius:12px;padding:11px 14px;color:#c4b5fd;font-size:13px;line-height:1.6;display:none}
+#nxtbtn{background:rgba(248,201,74,.1);border:1.5px solid rgba(248,201,74,.28);border-radius:12px;padding:12px 32px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;color:#f8c94a;cursor:pointer;margin-top:12px;transition:all .2s;display:none}
+#nxtbtn:hover{background:rgba(248,201,74,.18)}
+
+/* RESULT */
+.rcard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:30px 26px;width:100%;max-width:420px;text-align:center}
+.rem{font-size:64px;margin-bottom:12px}
+.rtitle{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;color:#f8c94a;margin-bottom:6px}
+.rsub{color:#94a3b8;font-size:14px;margin-bottom:18px}
+.fscore{font-family:'Orbitron',sans-serif;font-size:50px;font-weight:900;background:linear-gradient(135deg,#f8c94a,#ff6b6b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.sdet{color:#475569;font-size:12px;margin-bottom:18px}
+.rbadge{display:inline-block;padding:8px 20px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:24px;border:1px solid rgba(248,201,74,.2);color:#f8c94a}
+.pagain{background:linear-gradient(135deg,#a78bfa,#6d28d9);border:none;border-radius:12px;padding:14px 34px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:white;cursor:pointer;margin-right:8px;transition:all .2s;letter-spacing:.5px}
+.pagain:hover{transform:scale(1.03)}
+.cbtn{background:transparent;border:1.5px solid rgba(255,255,255,.13);border-radius:12px;padding:14px 26px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;color:#94a3b8;cursor:pointer;transition:all .2s}
+.cbtn:hover{border-color:rgba(255,255,255,.28);color:white}
+
+@media(max-width:480px){
+  .logo{font-size:26px}
+  .cat-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .screen{padding:22px 16px}
+  .fscore{font-size:40px}
+  .pagain,.cbtn{padding:12px 18px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="stars" id="stars"></div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="ws">
+    <div class="logo">⚡ BRAINWAVE<br>QUIZ AI</div>
+    <div class="tagline">🎮 Game Kuis Cerdas untuk SMA</div>
+    <div class="owner-badge">
+      Game kreasi eksklusif oleh:<br>
+      <strong>Andi Naufal Restu M — Kelas X</strong>
+    </div>
+    <div class="cat-label">Pilih kategori soal:</div>
+    <div class="cat-grid">
+      <button class="cat-btn selected" onclick="selCat(this,'sains')"><span class="em">🧪</span>Sains & Matematika</button>
+      <button class="cat-btn" onclick="selCat(this,'sejarah')"><span class="em">🗺️</span>Sejarah & Geografi</button>
+      <button class="cat-btn" onclick="selCat(this,'inggris')"><span class="em">🌐</span>Bahasa Inggris</button>
+      <button class="cat-btn" onclick="selCat(this,'umum')"><span class="em">🎯</span>Pengetahuan Umum</button>
+    </div>
+    <button class="start-btn" onclick="startGame()">MULAI MAIN! 🚀</button>
+    <div class="footer-credit">Brainwave Quiz AI • Dibuat dengan ❤️ oleh Andi Naufal Restu M</div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="gs">
+    <div class="hud">
+      <div class="sbox"><div class="lbl">Skor</div><div class="sval" id="sdis">0</div></div>
+      <div class="tring">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="4"/>
+          <circle id="tarc" cx="28" cy="28" r="24" fill="none" stroke="#f8c94a" stroke-width="4" stroke-dasharray="150.8" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="ttext" id="ttxt">15</div>
+      </div>
+      <div class="stbox"><div class="lbl">Streak</div><div class="stval" id="strdis">🔥0</div></div>
+    </div>
+    <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    <div class="qnum" id="qnum">Soal 1 dari 10</div>
+    <div class="qcard"><div class="qtext" id="qtxt">—</div></div>
+    <div class="ogrid" id="ogrid"></div>
+    <div class="exbox" id="exbox"></div>
+    <button id="nxtbtn" onclick="nextQ()">Soal Berikutnya →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="rs">
+    <div class="rcard">
+      <div class="rem" id="rem">🏆</div>
+      <div class="rtitle" id="rtitle">HEBAT!</div>
+      <div class="rsub" id="rsub">Kamu luar biasa!</div>
+      <div class="fscore" id="fscore">0</div>
+      <div class="sdet" id="sdet">poin</div>
+      <div class="rbadge" id="rbadge">⭐ Rank A</div>
+      <br><br>
+      <button class="pagain" onclick="playAgain()">🔄 Main Lagi</button>
+      <button class="cbtn" onclick="goHome()">Ganti Kategori</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB={
+  sains:[
+    {q:"Berapa nilai percepatan gravitasi bumi (g) yang umum digunakan?",o:["9,8 m/s²","6,4 m/s²","12 m/s²","8,5 m/s²"],a:0,e:"Percepatan gravitasi bumi ≈ 9,8 m/s² (sering dibulatkan 10 m/s² untuk soal)."},
+    {q:"Unsur kimia dengan simbol 'Au' adalah...",o:["Perak","Tembaga","Emas","Aluminium"],a:2,e:"Au berasal dari bahasa Latin 'Aurum' yang berarti Emas."},
+    {q:"Rumus kimia air adalah...",o:["H₂O₂","HO","H₂O","H₃O"],a:2,e:"Air terdiri dari 2 atom hidrogen dan 1 atom oksigen: H₂O."},
+    {q:"Proses fotosintesis menghasilkan...",o:["CO₂ dan H₂O","O₂ dan glukosa","N₂ dan protein","H₂ dan uap air"],a:1,e:"Fotosintesis: CO₂ + H₂O + cahaya → glukosa + O₂."},
+    {q:"Satuan SI untuk tekanan adalah...",o:["Newton","Joule","Pascal","Watt"],a:2,e:"Pascal (Pa) adalah satuan tekanan SI. 1 Pa = 1 N/m²."},
+    {q:"DNA tersusun dari basa nitrogen, kecuali...",o:["Adenin","Urasil","Guanin","Sitosin"],a:1,e:"Urasil ada di RNA, bukan DNA. DNA punya Adenin, Guanin, Sitosin, Timin."},
+    {q:"Kecepatan cahaya di ruang hampa adalah...",o:["3×10⁸ m/s","3×10⁶ m/s","3×10¹⁰ m/s","1,5×10⁸ m/s"],a:0,e:"Kecepatan cahaya ≈ 3×10⁸ m/s atau 300.000 km/s."},
+    {q:"Nilai pH larutan asam adalah...",o:["Lebih dari 7","Sama dengan 7","Kurang dari 7","Sama dengan 14"],a:2,e:"pH < 7 = asam, pH = 7 = netral, pH > 7 = basa."},
+    {q:"Organ yang memproduksi insulin adalah...",o:["Hati","Pankreas","Ginjal","Lambung"],a:1,e:"Pankreas menghasilkan insulin yang mengatur kadar gula darah."},
+    {q:"Hukum Newton I: benda diam tetap diam jika...",o:["Tidak ada gaya","Resultan gaya = 0","Ada gravitasi","Gesekan besar"],a:1,e:"Hukum Inersia: benda tetap diam/bergerak lurus jika resultan gaya = 0."},
+    {q:"Nomor atom oksigen adalah...",o:["6","8","16","14"],a:1,e:"Oksigen (O) memiliki nomor atom 8, artinya punya 8 proton."},
+    {q:"Mitosis menghasilkan...",o:["4 sel haploid","2 sel diploid","8 sel anak","2 sel haploid"],a:1,e:"Mitosis menghasilkan 2 sel anak identik dengan sel induk (diploid)."},
+    {q:"Energi kinetik benda dirumuskan sebagai...",o:["mgh","½mv²","mv","Fd"],a:1,e:"Energi kinetik = ½mv², di mana m = massa dan v = kecepatan."},
+    {q:"Zat yang mempercepat reaksi kimia tanpa ikut bereaksi disebut...",o:["Reaktan","Produk","Katalis","Inhibitor"],a:2,e:"Katalis mempercepat reaksi dengan menurunkan energi aktivasi tanpa habis."},
+    {q:"Jaringan yang berfungsi mengangkut air dan mineral pada tumbuhan adalah...",o:["Floem","Xilem","Epidermis","Meristem"],a:1,e:"Xilem mengangkut air dan mineral dari akar ke daun (atas)."},
+  ],
+  sejarah:[
+    {q:"Proklamasi kemerdekaan Indonesia dibacakan pada...",o:["17 Agustus 1945","17 Agustus 1944","18 Agustus 1945","1 Juni 1945"],a:0,e:"Proklamasi dibacakan Soekarno-Hatta pada 17 Agustus 1945 pukul 10.00 WIB."},
+    {q:"Ibu kota Indonesia saat agresi Belanda adalah...",o:["Bandung","Yogyakarta","Surabaya","Semarang"],a:1,e:"Yogyakarta pernah menjadi ibu kota RI (1946-1948) saat agresi militer Belanda."},
+    {q:"Gunung berapi tertinggi di Indonesia adalah...",o:["Gunung Semeru","Gunung Kerinci","Gunung Rinjani","Puncak Jaya"],a:3,e:"Puncak Jaya (Carstensz) di Papua setinggi 4.884 m adalah puncak tertinggi Indonesia."},
+    {q:"Kerajaan Hindu tertua di Indonesia adalah...",o:["Majapahit","Sriwijaya","Kutai","Tarumanegara"],a:2,e:"Kerajaan Kutai di Kalimantan Timur (~abad ke-4) adalah kerajaan Hindu tertua di Indonesia."},
+    {q:"Sumpah Pemuda diikrarkan pada tahun...",o:["1926","1928","1930","1945"],a:1,e:"Sumpah Pemuda diikrarkan pada 28 Oktober 1928."},
+    {q:"Selat yang memisahkan Jawa dan Sumatera adalah...",o:["Selat Lombok","Selat Bali","Selat Malaka","Selat Sunda"],a:3,e:"Selat Sunda memisahkan Jawa dan Sumatera, lebar sekitar 30 km."},
+    {q:"Patih Majapahit dengan Sumpah Palapa adalah...",o:["Ken Arok","Gajah Mada","Raden Wijaya","Hayam Wuruk"],a:1,e:"Gajah Mada bersumpah tidak makan palapa sebelum menyatukan Nusantara."},
+    {q:"Danau terbesar di Indonesia adalah...",o:["Danau Toba","Danau Singkarak","Danau Poso","Danau Towuti"],a:0,e:"Danau Toba di Sumatera Utara adalah danau vulkanik terbesar di dunia."},
+    {q:"Konferensi Asia-Afrika pertama berlangsung di...",o:["Jakarta","Surabaya","Bandung","Medan"],a:2,e:"KAA pertama digelar di Bandung tahun 1955, digagas oleh Soekarno."},
+    {q:"Pancasila pertama kali dirumuskan oleh...",o:["Mohammad Hatta","Soepomo","Soekarno","Mohammad Yamin"],a:2,e:"Soekarno menyampaikan rumusan Pancasila pertama kali pada 1 Juni 1945."},
+    {q:"Kerajaan maritim terbesar di Nusantara adalah...",o:["Majapahit","Sriwijaya","Demak","Ternate"],a:0,e:"Majapahit (1293-1527) adalah kerajaan terbesar yang menyatukan hampir seluruh Nusantara."},
+    {q:"Pulau terpadat penduduknya di Indonesia adalah...",o:["Kalimantan","Sumatera","Jawa","Papua"],a:2,e:"Jawa adalah pulau terpadat di dunia dengan populasi sekitar 150 juta jiwa."},
+    {q:"Peristiwa G30S/PKI terjadi pada tahun...",o:["1963","1965","1967","1968"],a:1,e:"Peristiwa G30S/PKI terjadi pada malam 30 September 1965."},
+    {q:"Negara ASEAN yang pertama kali bergabung bersama Indonesia adalah...",o:["Vietnam","Myanmar","Filipina","Kamboja"],a:2,e:"ASEAN didirikan 8 Agustus 1967 oleh Indonesia, Malaysia, Singapura, Thailand, dan Filipina."},
+    {q:"Ibukota Indonesia saat ini yang baru (IKN) berlokasi di...",o:["Kalimantan Selatan","Kalimantan Tengah","Kalimantan Timur","Kalimantan Barat"],a:2,e:"IKN Nusantara berlokasi di Penajam Paser Utara, Kalimantan Timur."},
+  ],
+  inggris:[
+    {q:"What is the past tense of 'go'?",o:["Goed","Gone","Went","Goes"],a:2,e:"'Go' adalah irregular verb. Past tense-nya adalah 'went', bukan 'goed'."},
+    {q:"Which sentence is grammatically correct?",o:["She don't like it","She doesn't likes it","She doesn't like it","She not like it"],a:2,e:"Subject orang ketiga tunggal (she/he/it) + doesn't + verb (tanpa -s)."},
+    {q:"'Benevolent' means...",o:["Cruel","Kind and generous","Selfish","Angry"],a:1,e:"Benevolent = baik hati dan dermawan. Dari Latin 'bene' (baik) + 'volens' (menginginkan)."},
+    {q:"Choose the correct preposition: 'I'm interested ___ science.'",o:["at","on","in","with"],a:2,e:"'Interested in' adalah kolokasi yang benar dalam bahasa Inggris."},
+    {q:"What is the plural of 'tooth'?",o:["Tooths","Teeths","Toothes","Teeth"],a:3,e:"Tooth → teeth adalah irregular plural, sama seperti foot → feet."},
+    {q:"'Enormous' is a synonym of...",o:["Tiny","Huge","Beautiful","Quiet"],a:1,e:"Enormous = sangat besar, sinonim: huge, gigantic, immense."},
+    {q:"Correct question tag: 'She is a doctor, ___?'",o:["isn't she","is she","wasn't she","doesn't she"],a:0,e:"Question tag: kalimat positif → tag negatif. 'is' → 'isn't she?'"},
+    {q:"The word 'ubiquitous' means...",o:["Rare","Unique","Found everywhere","Ancient"],a:2,e:"Ubiquitous = ada di mana-mana, sangat umum atau tersebar luas."},
+    {q:"'I have been studying for 3 hours.' This uses...",o:["Simple Past","Present Perfect","Present Perfect Continuous","Past Continuous"],a:2,e:"Present Perfect Continuous: have/has + been + V-ing, aksi dari masa lalu hingga sekarang."},
+    {q:"What does 'procrastinate' mean?",o:["To hurry","To delay doing something","To work hard","To celebrate"],a:1,e:"Procrastinate = menunda-nunda pekerjaan atau kewajiban."},
+    {q:"Choose the correct sentence:",o:["He goed to school","He goes to school","He go to school","He going to school"],a:1,e:"Untuk subject he/she/it, gunakan verb + s/es: 'goes'."},
+    {q:"'Melancholy' is closest in meaning to...",o:["Happiness","Excitement","Sadness","Anger"],a:2,e:"Melancholy = perasaan sedih yang mendalam dan berkepanjangan."},
+    {q:"Which word means 'to make something better'?",o:["Deteriorate","Improve","Ignore","Confuse"],a:1,e:"Improve = memperbaiki atau meningkatkan sesuatu menjadi lebih baik."},
+    {q:"'Despite' is followed by...",o:["a clause","a verb","a noun/gerund","an adjective"],a:2,e:"'Despite' diikuti noun atau gerund. Contoh: Despite the rain / Despite being tired."},
+    {q:"The antonym of 'ancient' is...",o:["Old","Modern","Historical","Primitive"],a:1,e:"Ancient = kuno/tua sekali. Antonimnya adalah modern = baru/kini."},
+  ],
+  umum:[
+    {q:"Siapa penemu telepon?",o:["Thomas Edison","Alexander Graham Bell","Nikola Tesla","Marconi"],a:1,e:"Alexander Graham Bell dipatenkan sebagai penemu telepon pada 1876."},
+    {q:"Planet terbesar di tata surya adalah...",o:["Saturnus","Neptunus","Jupiter","Uranus"],a:2,e:"Jupiter adalah planet terbesar dengan diameter ±142.984 km, 11x lebih besar dari Bumi."},
+    {q:"Siapa yang menulis seri Harry Potter?",o:["Stephenie Meyer","J.R.R. Tolkien","J.K. Rowling","C.S. Lewis"],a:2,e:"J.K. Rowling menulis seri Harry Potter yang pertama terbit tahun 1997."},
+    {q:"Negara berpenduduk terbanyak di dunia (2024) adalah...",o:["China","Amerika Serikat","India","Indonesia"],a:2,e:"India melampaui China sebagai negara berpenduduk terbanyak sejak 2023."},
+    {q:"Mata uang Jepang adalah...",o:["Won","Yen","Yuan","Baht"],a:1,e:"Mata uang Jepang adalah Yen (¥). Won=Korea, Yuan=China, Baht=Thailand."},
+    {q:"Olahraga yang menggunakan raket dan shuttlecock adalah...",o:["Tenis","Squash","Bulu tangkis","Ping pong"],a:2,e:"Bulu tangkis (badminton) menggunakan raket dan shuttlecock (kok)."},
+    {q:"Presiden pertama Indonesia adalah...",o:["Mohammad Hatta","Soeharto","Soekarno","Habibie"],a:2,e:"Ir. Soekarno adalah presiden pertama RI (1945-1967)."},
+    {q:"Berapa jumlah sisi pada kubus?",o:["4","6","8","12"],a:1,e:"Kubus memiliki 6 sisi persegi yang identik."},
+    {q:"Siapa penemu bola lampu listrik praktis?",o:["Nikola Tesla","Alexander Graham Bell","Thomas Edison","Benjamin Franklin"],a:2,e:"Thomas Edison menyempurnakan bola lampu listrik yang tahan lama pada 1879."},
+    {q:"Bahasa yang paling luas digunakan di dunia adalah...",o:["Inggris","Mandarin","Spanyol","Hindi"],a:0,e:"Bahasa Inggris adalah bahasa paling luas penggunaannya secara global."},
+    {q:"Piala Dunia FIFA pertama diadakan di negara...",o:["Brasil","Italia","Uruguay","Inggris"],a:2,e:"Piala Dunia FIFA pertama diadakan di Uruguay tahun 1930."},
+    {q:"Aplikasi chatbot AI buatan Anthropic adalah...",o:["ChatGPT","Gemini","Claude","Copilot"],a:2,e:"Claude adalah asisten AI buatan Anthropic, perusahaan AI yang didirikan 2021."},
+    {q:"Gunung tertinggi di dunia adalah...",o:["K2","Mont Blanc","Kilimanjaro","Everest"],a:3,e:"Gunung Everest di Nepal setinggi 8.849 m adalah gunung tertinggi di dunia."},
+    {q:"Berapa planet di tata surya kita?",o:["7","8","9","10"],a:1,e:"Ada 8 planet: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus."},
+    {q:"Media sosial dengan logo burung (sebelum ganti nama jadi X) adalah...",o:["Facebook","Instagram","Twitter","Telegram"],a:2,e:"Twitter (kini X) dikenal dengan logo burung biru sebelum diubah Elon Musk."},
+  ]
+};
+
+let cat='sains',qs=[],ci=0,score=0,streak=0,maxStreak=0,answered=false,timer=null,tLeft=15;
+
+// Stars
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+function selCat(btn,c){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');cat=c;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none'});
+  const el=document.getElementById(id);el.style.display='flex';
+  setTimeout(()=>el.classList.add('active'),10);
+}
+
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  return b;
+}
+
+function startGame(){
+  qs=shuffle(DB[cat]).slice(0,10);
+  ci=0;score=0;streak=0;maxStreak=0;
+  updateHUD();loadQ();showScreen('gs');
+}
+
+function updateHUD(){
+  document.getElementById('sdis').textContent=score;
+  document.getElementById('strdis').textContent='🔥'+streak;
+}
+
+function loadQ(){
+  answered=false;
+  const q=qs[ci];
+  document.getElementById('qnum').textContent=`Soal ${ci+1} dari 10`;
+  document.getElementById('pfill').style.width=`${(ci/10)*100}%`;
+  document.getElementById('qtxt').textContent=q.q;
+  const grid=document.getElementById('ogrid');
+  grid.innerHTML='';
+  ['A','B','C','D'].forEach((lbl,i)=>{
+    const btn=document.createElement('button');
+    btn.className='obtn';
+    btn.innerHTML=`<span style="color:#f8c94a;font-weight:700">${lbl}.</span> ${q.o[i]}`;
+    btn.onclick=()=>pickAnswer(i,btn);
+    grid.appendChild(btn);
+  });
+  document.getElementById('exbox').style.display='none';
+  document.getElementById('nxtbtn').style.display='none';
+  startTimer();
+}
+
+function startTimer(){
+  tLeft=15;clearInterval(timer);
+  const arc=document.getElementById('tarc');
+  const C=150.8;
+  timer=setInterval(()=>{
+    tLeft--;
+    document.getElementById('ttxt').textContent=tLeft;
+    arc.style.strokeDashoffset=((1-tLeft/15)*C).toFixed(1);
+    arc.style.stroke=tLeft<=5?'#f87171':'#f8c94a';
+    if(tLeft<=0){clearInterval(timer);if(!answered)timeUp();}
+  },1000);
+}
+
+function timeUp(){
+  answered=true;streak=0;updateHUD();
+  const q=qs[ci];
+  document.querySelectorAll('.obtn').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct')});
+  showEx('⏰ Waktu habis! '+q.e);
+  document.getElementById('nxtbtn').style.display='block';
+}
+
+function pickAnswer(idx,btn){
+  if(answered)return;answered=true;clearInterval(timer);
+  const q=qs[ci];
+  document.querySelectorAll('.obtn').forEach(b=>b.disabled=true);
+  if(idx===q.a){
+    btn.classList.add('correct');
+    const bonus=Math.max(1,Math.ceil(tLeft/3));
+    const pts=100+(streak*20)+(bonus*10);
+    score+=pts;streak++;if(streak>maxStreak)maxStreak=streak;
+    showEx(`✅ Benar! +${pts} poin | ${q.e}`);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.obtn')[q.a].classList.add('correct');
+    streak=0;showEx(`❌ Salah! Jawaban: ${q.o[q.a]} | ${q.e}`);
+  }
+  updateHUD();document.getElementById('nxtbtn').style.display='block';
+}
+
+function showEx(t){
+  const b=document.getElementById('exbox');b.textContent=t;b.style.display='block';
+}
+
+function nextQ(){ci++;if(ci>=10)showResult();else loadQ();}
+
+function showResult(){
+  document.getElementById('pfill').style.width='100%';
+  const p=score/(10*200);
+  let em,rt,rs,rb;
+  if(p>=.8){em='🏆';rt='LUAR BIASA!';rs='Kamu calon juara olimpiade!';rb='🌟 Rank S — Jenius';}
+  else if(p>=.6){em='🥈';rt='HEBAT!';rs='Otak encer, terus diasah!';rb='⭐ Rank A — Pintar';}
+  else if(p>=.4){em='🎯';rt='LUMAYAN!';rs='Masih bisa lebih baik lagi!';rb='🔷 Rank B — Berkembang';}
+  else{em='💪';rt='SEMANGAT!';rs='Jangan nyerah, coba lagi!';rb='🔰 Rank C — Pemula';}
+  document.getElementById('rem').textContent=em;
+  document.getElementById('rtitle').textContent=rt;
+  document.getElementById('rsub').textContent=rs;
+  document.getElementById('fscore').textContent=score.toLocaleString('id');
+  document.getElementById('sdet').textContent=`poin | Streak terbaik 🔥${maxStreak}`;
+  document.getElementById('rbadge').textContent=rb;
+  showScreen('rs');
+}
+
+function playAgain(){startGame();}
+function goHome(){showScreen('ws');}
+</script>
+</body>
+</html>
